@@ -1,0 +1,123 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "enterprise-django-template"
+version = "1.0.0"
+description = "Production-ready enterprise-grade Django backend template"
+requires-python = ">=3.13"
+
+# ── Black ───────────────────────────────────────────────────────────────────────
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | migrations
+  | __pycache__
+)/
+'''
+
+# ── Ruff ────────────────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+exclude = ["migrations", ".venv", "__pycache__"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "S",   # bandit (security)
+    "N",   # pep8-naming
+    "ANN", # type annotations
+    "RUF", # ruff-specific
+]
+ignore = [
+    "ANN101", # missing type annotation for self
+    "ANN102", # missing type annotation for cls
+    "S101",   # assert usage (ok in tests)
+    "B008",   # function call in default argument (ok for DI)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ANN", "S106"]
+"*/migrations/**" = ["E501", "N806"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config", "core", "infrastructure"]
+
+# ── isort ───────────────────────────────────────────────────────────────────────
+[tool.isort]
+profile = "black"
+line_length = 100
+skip = ["migrations"]
+known_first_party = ["apps", "config", "core", "infrastructure"]
+
+# ── mypy ────────────────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.13"
+strict = true
+ignore_missing_imports = true
+exclude = ["migrations", "tests"]
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+
+[[tool.mypy.overrides]]
+module = "*.migrations.*"
+ignore_errors = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.development"
+
+# ── pytest ───────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.testing"
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--reuse-db",
+    "--strict-markers",
+    "--tb=short",
+    "-v",
+]
+markers = [
+    "unit: fast unit tests with no I/O",
+    "integration: tests that hit a real database",
+    "api: full-stack API tests",
+    "slow: tests that take more than 1 second",
+    "keycloak: tests that require a Keycloak instance",
+]
+
+# ── Coverage ─────────────────────────────────────────────────────────────────────
+[tool.coverage.run]
+source = ["apps", "core", "infrastructure"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/conftest.py",
+    "manage.py",
+]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+# ── Bandit ───────────────────────────────────────────────────────────────────────
+[tool.bandit]
+exclude_dirs = ["tests", "migrations"]
+skips = ["B101"]

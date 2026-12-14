@@ -18,7 +18,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
 lib64/
 parts/
 sdist/
@@ -174,3 +174,16 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python
+
+# Q-Find: datos locales, secretos y artefactos generados
+.env.*
+!.env.example
+node_modules/
+.next/
+*.tsbuildinfo
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.sqlite3
+.git-backup-qfind/
